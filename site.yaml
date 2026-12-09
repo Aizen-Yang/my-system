@@ -49,6 +49,10 @@ categories:
     title: 个人最近心得
     description: 近况、成长与生活思考
 
+  - id: games
+    title: 游戏指南
+    description: 游玩感受、入坑缘由与弃坑记录
+
 posts:
   perPage: 8
   perIndex: 5
