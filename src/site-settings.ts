@@ -42,6 +42,7 @@ const schema = z
       .strict(),
     navigation: z
       .object({
+        avatar: z.string().regex(/^\/(?!\/)/).optional(),
         subtitle: text,
         links: z.array(link),
         secondaryLinks: z.array(link),

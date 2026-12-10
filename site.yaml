@@ -17,6 +17,7 @@ home:
   recentTitle: 最近的记录
 
 navigation:
+  avatar: /images/avatar.jpg
   subtitle: 个人记录
   links:
     - label: 首页

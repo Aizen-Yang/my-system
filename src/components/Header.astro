@@ -9,7 +9,7 @@ const current = stripBase(Astro.url.pathname);
 <a href="#main-content" class="custom-skip">跳至正文</a>
 <header class="site-rail">
   <div>
-    <a class="rail-name" href={getAssetPath("/")}>{config.site.title}</a><p
+    <a class="rail-name" href={getAssetPath("/")}>{siteSettings.navigation.avatar && <><img class="rail-avatar" src={getAssetPath(siteSettings.navigation.avatar)} alt="" width="36" height="36" decoding="async"/><span class="rail-brand-divider" aria-hidden="true"></span></>}<span>{config.site.title}</span></a><p
       class="rail-subtitle"
     >
       {siteSettings.navigation.subtitle}
