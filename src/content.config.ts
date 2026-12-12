@@ -23,6 +23,7 @@ const posts = defineCollection({
           "文章分类必须对应 site.yaml 中的栏目 id"
         )
         .optional(),
+      excerpt: z.string().trim().min(1).optional(),
       featured: z.boolean().optional(),
       draft: z.boolean().optional(),
       tags: z.array(z.string()).default(["others"]),

@@ -11,11 +11,15 @@ type Props = {
   description?: string;
   ogImage?: string;
   canonicalURL?: string;
+  pageType?: "website" | "article";
+  author?: string;
 };
 
 const { site } = config;
 
 const {
+  pageType = "website",
+  author = site.author,
   title = site.title,
   description = site.description,
   ogImage = resolveDefaultOgImagePath(config),
@@ -33,7 +37,7 @@ const rssHref = getRelativeLocaleUrl(
 <html
   dir={site.dir ?? "ltr"}
   lang={Astro.currentLocale ?? site.lang}
-  class="overflow-y-scroll scroll-smooth"
+  class="motion-safe:scroll-smooth"
 >
   <head>
     <meta charset="UTF-8" />
@@ -42,19 +46,23 @@ const rssHref = getRelativeLocaleUrl(
     <link rel="canonical" href={canonicalURL} />
     <meta name="generator" content={Astro.generator} />
 
-    <!-- Font -->
-
-
-    {import.meta.env.PUBLIC_BING_VERIFICATION && <meta name="msvalidate.01" content={import.meta.env.PUBLIC_BING_VERIFICATION} />}
+    {
+      import.meta.env.PUBLIC_BING_VERIFICATION && (
+        <meta
+          name="msvalidate.01"
+          content={import.meta.env.PUBLIC_BING_VERIFICATION}
+        />
+      )
+    }
     <!-- Primary meta -->
     <title>{title}</title>
     <meta name="title" content={title} />
     <meta name="description" content={description} />
-    <meta name="author" content={site.author} />
+    <meta name="author" content={author} />
     <link rel="sitemap" href={getAssetPath("sitemap-index.xml")} />
 
     <!-- Open Graph -->
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={pageType} />
     <meta property="og:site_name" content={site.title} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -97,7 +105,13 @@ const rssHref = getRelativeLocaleUrl(
     -->
     <script is:inline>
       (function () {
-        const stored = localStorage.getItem("theme");
+        let stored, rail;
+        try {
+          stored = localStorage.getItem("theme");
+          rail = Number(localStorage.getItem("railWidth"));
+        } catch {
+          /* Cookies and local storage may be blocked. */
+        }
         const prefersDark = window.matchMedia(
           "(prefers-color-scheme: dark)"
         ).matches;
@@ -107,6 +121,10 @@ const rssHref = getRelativeLocaleUrl(
         root?.classList.toggle("dark", theme === "dark");
         // Expose value so theme.ts can skip re-detection.
         window.__theme = { value: theme };
+
+        if (rail > 0 && Number.isFinite(rail)) {
+          root?.style.setProperty("--rail-preference", rail + "px");
+        }
       })();
     </script>
 
@@ -115,9 +133,10 @@ const rssHref = getRelativeLocaleUrl(
   <body
     class="bg-background font-app text-foreground selection:bg-accent/75 selection:text-accent-foreground flex min-h-svh flex-col"
   >
-    <slot />
+    <div class="page-grid"><slot /></div>
     <script>
       import "@/scripts/theme";
+      import "@/scripts/navigation";
     </script>
   </body>
 </html>

@@ -1,43 +1,113 @@
 ---
 import { getAssetPath, stripBase } from "@/utils/withBase";
-import config from "@/config";
 import { siteSettings } from "@/site-settings";
-const links = siteSettings.navigation.links;
-const current = stripBase(Astro.url.pathname);
+import Sun from "@/assets/icons/erudite/sun.svg";
+import Moon from "@/assets/icons/erudite/moon.svg";
+const { navigation, site, categories, home, footer } = siteSettings;
+const current = stripBase(Astro.url.pathname).replace(/\/?$/, "/");
+const url = (href: string) =>
+  href.startsWith("/") ? getAssetPath(href) : href;
+const active = (href: string) =>
+  (href === "/" ? current === "/" : current.startsWith(href))
+    ? "page"
+    : undefined;
 ---
 
 <a href="#main-content" class="custom-skip">跳至正文</a>
-<header class="site-rail">
-  <div>
-    <a class="rail-name" href={getAssetPath("/")}>{siteSettings.navigation.avatar && <><img class="rail-avatar" src={getAssetPath(siteSettings.navigation.avatar)} alt="" width="36" height="36" decoding="async"/><span class="rail-brand-divider" aria-hidden="true"></span></>}<span>{config.site.title}</span></a><p
-      class="rail-subtitle"
-    >
-      {siteSettings.navigation.subtitle}
-    </p><nav aria-label="主导航">
-      {
-        links.map(({ href, label }) => (
-          <a
-            href={href.startsWith("/") ? getAssetPath(href) : href}
-            aria-current={
-              (href === "/" ? current === "/" : current.startsWith(href))
-                ? "page"
-                : undefined
-            }
-          >
-            {label}
-          </a>
-        ))
-      }
-    </nav>
-  </div><div class="rail-bottom">
+<header id="site-rail" class="site-rail" data-bar data-pagefind-ignore>
+  <a class="rail-name" aria-label={site.title} href={url("/")}>
     {
-      siteSettings.navigation.secondaryLinks.map(({ href, label }, i) => (
-        <>
-          {i > 0 && <span aria-hidden="true">/</span>}
-          <a href={href.startsWith("/") ? getAssetPath(href) : href}>{label}</a>
-        </>
+      navigation.avatar && (
+        <img
+          class="rail-avatar"
+          src={url(navigation.avatar)}
+          alt=""
+          width="24"
+          height="24"
+        />
+      )
+    }
+    <span>{site.title}</span>
+  </a>
+  <nav class="rail-links" aria-label="主导航">
+    {
+      navigation.links.map(({ href, label }) => (
+        <a href={url(href)} aria-current={active(href)}>
+          {label}
+        </a>
       ))
-    }<button id="theme-btn" aria-label="切换深浅色" title="切换深浅色">◐</button
+    }
+    <a
+      class="rail-search"
+      href={url("/search/")}
+      aria-label={footer.searchLabel}
+      aria-current={active("/search/")}>搜索</a
     >
-  </div>
+  </nav>
+  <nav class="rail-topics" aria-label={home.title}>
+    <button
+      type="button"
+      aria-expanded="false"
+      aria-controls="topic-links"
+      class="topic-toggle">{home.categoriesTitle}</button
+    >
+    <div id="topic-links">
+      <span class="rail-heading">{home.title}</span>
+      {
+        categories.map(({ id, title }) => {
+          const path = "/categories/" + id + "/";
+          return (
+            <a href={url(path)} aria-current={active(path)}>
+              {title}
+            </a>
+          );
+        })
+      }
+    </div>
+  </nav>
+  <button
+    id="theme-btn"
+    data-icon-button
+    aria-label="切换深浅色"
+    title="切换深浅色"
+  >
+    <Sun aria-hidden="true" class="theme-sun" /><Moon
+      aria-hidden="true"
+      class="theme-moon"
+    />
+  </button>
 </header>
+<div
+  class="rail-resizer"
+  role="separator"
+  tabindex="0"
+  aria-label="侧栏宽度"
+  aria-orientation="vertical"
+  aria-controls="site-rail"
+  title="左右拖动调整侧栏宽度，双击恢复默认"
+>
+</div>
+<script>
+  import { setupRail } from "@/scripts/rail";
+
+  document.addEventListener("click", event => {
+    if (
+      event.target instanceof Element &&
+      !event.target.closest(".rail-topics")
+    ) {
+      document
+        .querySelector('.topic-toggle[aria-expanded="true"]')
+        ?.setAttribute("aria-expanded", "false");
+    }
+  });
+  document.addEventListener("astro:page-load", () => {
+    setupRail();
+    const toggle = document.querySelector<HTMLButtonElement>(".topic-toggle");
+    toggle?.addEventListener("click", () => {
+      toggle.setAttribute(
+        "aria-expanded",
+        String(toggle.getAttribute("aria-expanded") !== "true")
+      );
+    });
+  });
+</script>

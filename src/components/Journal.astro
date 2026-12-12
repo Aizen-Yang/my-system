@@ -1,0 +1,73 @@
+---
+import { getCollection } from "astro:content";
+import { postFilter } from "@/utils/postFilter";
+import { getPostUrl } from "@/utils/getPostPaths";
+import { getAssetPath } from "@/utils/withBase";
+import { siteSettings } from "@/site-settings";
+
+const { limit } = Astro.props as { limit?: number };
+const { categories, site } = siteSettings;
+const date = new Intl.DateTimeFormat("en-CA", {
+  timeZone: site.timezone,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+// 首页按发表日期归档，修改旧文章不会打乱月份。
+const entries = (await getCollection("posts"))
+  .filter(postFilter)
+  .sort((a, b) => b.data.pubDatetime.getTime() - a.data.pubDatetime.getTime())
+  .slice(0, limit)
+  .map(({ id, filePath, data }) => {
+    const { year, month, day } = Object.fromEntries(
+      date
+        .formatToParts(data.pubDatetime)
+        .map(({ type, value }) => [type, value])
+    );
+    return {
+      data,
+      day,
+      month: `${year} 年 ${Number(month)} 月`,
+      href: getPostUrl(id, filePath, Astro.currentLocale),
+      category: categories.find(c => c.id === data.category),
+    };
+  });
+const months = Map.groupBy(entries, entry => entry.month);
+---
+
+{
+  months.size === 0 && (
+    <p class="empty-records">{siteSettings.categoryPage.emptyText}</p>
+  )
+}
+{
+  Array.from(months, ([month, posts]) => (
+    <section class="journal-month">
+      <h2>{month}</h2>
+      <ul>
+        {posts.map(({ data, category, day, href }) => (
+          <li class="journal-entry">
+            <time
+              aria-label={month + day + " 日"}
+              datetime={data.pubDatetime.toISOString()}
+            >
+              {day}
+            </time>
+            <h3>
+              <a href={href}>{data.title}</a>
+            </h3>
+            {category && category.title !== data.title && (
+              <a
+                class="journal-topic"
+                href={getAssetPath(`categories/${category.id}/`)}
+              >
+                {category.title}
+              </a>
+            )}
+            <p>{data.excerpt ?? data.description}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))
+}

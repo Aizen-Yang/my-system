@@ -24,11 +24,9 @@ const posts = getSortedPosts(
   title={category.title + " · " + siteSettings.site.title}
   description={category.description}
   ><Header /><main id="main-content" class="custom-main">
-    <header class="index-heading">
-      <a href={getAssetPath("/")} class="eyebrow">← {siteSettings.home.title}</a
-      ><h1>
-        {category.title}
-      </h1><p>{category.description}</p>
+    <header class="custom-page-heading">
+      <h1>{category.title}</h1>
+      <p>{category.description}</p>
     </header>{
       posts.length > 0 ? (
         <ul>

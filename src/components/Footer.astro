@@ -1,11 +1,24 @@
 ---
-import { getAssetPath } from "@/utils/withBase";
 import { siteSettings } from "@/site-settings";
-import type { HTMLAttributes } from "astro/types";
-type Props = HTMLAttributes<"footer"> & { noMarginTop?: boolean };
+import { getAssetPath, stripBase } from "@/utils/withBase";
+const { footer, site, navigation } = siteSettings;
 ---
 
-<footer class="custom-footer">
-  <span>© {siteSettings.footer.copyrightStart} {siteSettings.site.author}</span
-  ><a href={getAssetPath("search/")}>{siteSettings.footer.searchLabel}</a>
+<footer class="custom-footer" data-pagefind-ignore>
+  <span>© {footer.copyrightStart} {site.author}</span>
+  <nav class="rail-bottom" aria-label="更多">
+    {
+      navigation.secondaryLinks.map(({ href, label }) => (
+        <a
+          href={href.startsWith("/") ? getAssetPath(href) : href}
+          aria-current={
+            stripBase(Astro.url.pathname) === href ? "page" : undefined
+          }
+        >
+          {label}
+        </a>
+      ))
+    }
+    <a href={getAssetPath("tags/")}>标签</a>
+  </nav>
 </footer>

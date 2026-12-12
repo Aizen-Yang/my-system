@@ -2,6 +2,7 @@
 title: 王者荣耀
 pubDatetime: 2026-12-08T00:00:00+08:00
 description: 重新玩《王者荣耀》之后的一些记录与感受。
+excerpt: 从刚开始的偶尔玩玩，到后面给自己制定段位目标，再到一有时间就练习英雄。
 category: games
 tags:
   - 王者荣耀

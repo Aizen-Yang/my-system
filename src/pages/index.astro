@@ -1,56 +1,31 @@
 ---
-import { getAssetPath } from "@/utils/withBase";
-import { getCollection } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import Card from "@/components/Card.astro";
-import { getSortedPosts } from "@/utils/getSortedPosts";
+import { getCollection } from "astro:content";
+import { postFilter } from "@/utils/postFilter";
+import { getAssetPath } from "@/utils/withBase";
 import { siteSettings } from "@/site-settings";
-const posts = getSortedPosts(await getCollection("posts")).slice(
-  0,
-  siteSettings.posts.perIndex
-);
-const categories = siteSettings.categories;
+const posts = (await getCollection("posts"))
+  .filter(postFilter)
+  .sort((a, b) => b.data.pubDatetime.getTime() - a.data.pubDatetime.getTime());
+const limit = siteSettings.posts.perIndex;
 ---
 
-<Layout
-  ><Header /><main id="main-content" class="custom-main life-index">
-    <header class="index-heading">
-      <span class="eyebrow">{siteSettings.home.eyebrow}</span><h1>
-        {siteSettings.home.title}
-      </h1><p>{siteSettings.home.description}</p>
-    </header><section
-      class="index-categories"
-      aria-labelledby="categories-title"
-    >
-      <h2 id="categories-title">{siteSettings.home.categoriesTitle}</h2><ul>
-        {
-          categories.map(({ id, title, description }, i) => (
-            <li>
-              <a
-                class="category-row"
-                href={getAssetPath("categories/" + id + "/")}
-              >
-                <>
-                  <span class="category-number">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <h3>{title}</h3>
-                  <p>{description}</p>
-                  <span class="row-arrow" aria-hidden="true">
-                    →
-                  </span>
-                </>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </section><section class="recent-records" aria-labelledby="records-title">
-      <h2 id="records-title">{siteSettings.home.recentTitle}</h2><ul>
-        {posts.map(post => <Card {...post} />)}
-      </ul>
-    </section>
-  </main><Footer /></Layout
->
+<Layout>
+  <Header />
+  <main id="main-content" class="custom-main journal">
+    <h1>{siteSettings.home.recentTitle}</h1>
+    <ul>{posts.slice(0, limit).map(post => <Card {...post} />)}</ul>
+    {!posts.length && <p>{siteSettings.categoryPage.emptyText}</p>}
+    {
+      posts.length > limit && (
+        <a class="more" href={getAssetPath("posts/")}>
+          全部文章 →
+        </a>
+      )
+    }
+  </main>
+  <Footer />
+</Layout>

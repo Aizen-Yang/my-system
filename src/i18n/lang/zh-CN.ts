@@ -38,8 +38,8 @@ export default {
     allRightsReserved: "保留所有权利。",
   },
   pages: {
-    tagTitle: "Tag",
-    tagDesc: "All the articles with the tag",
+    tagTitle: "标签",
+    tagDesc: "关联文章",
 
     tagsTitle: "标签",
     tagsDesc: "按标签浏览文章。",
@@ -60,8 +60,8 @@ export default {
     toggleTheme: "切换主题",
     searchPlaceholder: "搜索文章……",
     noResults: "没有找到结果",
-    goToPreviousPage: "Go to previous page",
-    goToNextPage: "Go to next page",
+    goToPreviousPage: "上一页",
+    goToNextPage: "下一页",
   },
   notFound: {
     title: "404 Not Found",

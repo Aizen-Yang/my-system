@@ -2,6 +2,7 @@
 title: 23岁，我开始拥有自己的生活
 pubDatetime: 2026-10-10T10:55:42Z
 description: 23岁，在经济独立与生活自主中，记录成长、兴趣、爱情，以及当下的幸福。
+excerpt: 我并不排斥休息，也不会因为某个下午只是看了一部电影，就觉得自己浪费了时间。
 category: reflections
 author: Aizen Yang
 tags:

@@ -1,4 +1,5 @@
 ---
+import { slugifyStr } from "@/utils/slugify";
 import { siteSettings } from "@/site-settings";
 import { getAssetPath } from "@/utils/withBase";
 import { getCollection, render, type CollectionEntry } from "astro:content";
@@ -18,9 +19,10 @@ const { post } = Astro.props;
 const { title, description, pubDatetime, modDatetime, tags, canonicalURL } =
   post.data;
 const { Content, headings } = await render(post);
-const toc = headings.filter(h => h.depth === 2);
+const toc = headings.filter(h => h.depth === 2 || h.depth === 3);
+const category = siteSettings.categories.find(c => c.id === post.data.category);
 const date = pubDatetime.toLocaleDateString("zh-CN", {
-  timeZone: "Asia/Shanghai",
+  timeZone: siteSettings.site.timezone,
   year: "numeric",
   month: "long",
   day: "numeric",
@@ -29,19 +31,57 @@ const date = pubDatetime.toLocaleDateString("zh-CN", {
 
 <PostLayout
   title={title + " · " + siteSettings.site.title}
+  author={post.data.author}
   description={description}
   pubDatetime={pubDatetime}
   modDatetime={modDatetime}
   canonicalURL={canonicalURL}
   ><Header /><main id="main-content" class="custom-article-shell">
     <div class="article-column">
-      <a class="article-back" href={getAssetPath("posts/")}>← 全部文章</a
-      ><header class="custom-article-heading">
+      <a class="article-back" href={getAssetPath("posts/")}>← 全部文章</a>
+      <header class="custom-article-heading">
+        <h1 data-pagefind-body>{title}</h1>
         <div class="entry-meta">
-          <time datetime={pubDatetime.toISOString()}>{date}</time><span
-            >{siteSettings.site.author}</span>
-        </div><h1>{title}</h1><p>{description}</p>
-      </header><article
+          <span class="author">
+            {
+              siteSettings.navigation.avatar &&
+                post.data.author === siteSettings.site.author && (
+                  <img
+                    src={getAssetPath(siteSettings.navigation.avatar)}
+                    alt=""
+                    width="18"
+                    height="18"
+                  />
+                )
+            }
+            {post.data.author}
+          </span>
+          <time datetime={pubDatetime.toISOString()}>{date}</time>
+          {
+            category && (
+              <a href={getAssetPath("categories/" + category.id + "/")}>
+                #{category.title}
+              </a>
+            )
+          }
+        </div>
+        <p>{description}</p>
+      </header>
+      {
+        toc.length > 0 && (
+          <details class="inline-toc">
+            <summary>本文目录</summary>
+            <nav aria-label="本文目录">
+              {toc.map(h => (
+                <a data-depth={h.depth} href={"#" + h.slug}>
+                  {h.text}
+                </a>
+              ))}
+            </nav>
+          </details>
+        )
+      }
+      <article
         id="article"
         class="markdown-body"
         data-pagefind-body
@@ -49,7 +89,17 @@ const date = pubDatetime.toLocaleDateString("zh-CN", {
       >
         <Content />
       </article><div class="article-end">
-        <span>{tags.join(" · ")}</span><a href="#main-content">回到顶部 ↑</a>
+        <div class="article-tags" data-pagefind-body>
+          {
+            tags
+              .filter(tag => tag !== "others")
+              .map(tag => (
+                <a href={getAssetPath("tags/" + slugifyStr(tag) + "/")}>
+                  #{tag}
+                </a>
+              ))
+          }
+        </div><a href="#main-content">回到顶部 ↑</a>
       </div>
     </div>{
       toc.length > 0 && (
@@ -57,7 +107,9 @@ const date = pubDatetime.toLocaleDateString("zh-CN", {
           <nav aria-label="文章目录">
             <span>本文目录</span>
             {toc.map(h => (
-              <a href={"#" + h.slug}>{h.text}</a>
+              <a data-depth={h.depth} href={"#" + h.slug}>
+                {h.text}
+              </a>
             ))}
           </nav>
         </aside>

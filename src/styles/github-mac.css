@@ -1,0 +1,134 @@
+/* Adapted from Aizen Yang's Typora github-mac.css. Keep editor UI out of the blog. */
+@font-face {
+  font-family: "Typora Local";
+  src: local("系统字体");
+  font-weight: 400;
+}
+
+/* Use the local regular face where available and the site's PingFang for bold. */
+html[data-theme] .markdown-body {
+  --fontStack-sansSerif:
+    "Typora Local", "Aizen Core", "Aizen PingFang", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  font-family: var(--fontStack-sansSerif);
+  font-size: 16px;
+  line-height: 1.6;
+  background: transparent;
+  color: var(--foreground);
+}
+
+html[data-theme] .markdown-body :is(strong, b, h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-app);
+  font-weight: 700;
+}
+
+html[data-theme] .markdown-body {
+  :is(h1, h2, h3, h4, h5, h6) {
+    margin: 1rem 0;
+    line-height: 1.4;
+    padding-bottom: 0;
+  }
+  h1 {
+    font-size: 2.25em;
+    line-height: 1.2;
+  }
+  h2 {
+    font-size: 1.75em;
+    line-height: 1.225;
+  }
+  h3 {
+    font-size: 1.5em;
+    line-height: 1.43;
+  }
+  h4 {
+    font-size: 1.25em;
+  }
+  h5,
+  h6 {
+    font-size: 1em;
+  }
+  :is(p, blockquote, ul, ol, dl, table) {
+    margin: 0.8em 0;
+  }
+  :is(ul, ol) {
+    padding-left: 30px;
+  }
+  li > :is(ul, ol) {
+    margin-block: 0;
+  }
+  li + li {
+    margin-top: 0;
+  }
+  blockquote {
+    border-left-width: 4px;
+    padding: 0 15px;
+  }
+  hr {
+    height: 2px;
+    margin: 16px 0;
+    border: none;
+  }
+  :not(pre) > :is(code, tt) {
+    margin-inline: 3px;
+    padding: 0 2px;
+    font-family: inherit;
+    font-size: 0.9em;
+    border-radius: 3px;
+  }
+  pre {
+    padding: 8px 12px 6px;
+    margin-block: 15px;
+    font-size: 0.9em;
+    border-radius: 3px;
+    overflow-x: auto;
+  }
+  pre,
+  pre code {
+    font-family: "JetBrains Mono", "JetBrains Mono NL", Consolas, monospace;
+  }
+}
+
+/* Typora only supplied light colors. Let GitHub Dark handle the dark palette. */
+html[data-theme="light"] .markdown-body {
+  a {
+    color: var(--accent);
+  }
+  :is(h1, h2) {
+    border-bottom: 1px solid #eee;
+  }
+  h6,
+  blockquote {
+    color: var(--muted-foreground);
+  }
+  blockquote {
+    border-left-color: #dfe2e5;
+  }
+  hr {
+    background: var(--border);
+  }
+  table :is(th, td) {
+    padding: 6px 13px;
+    border: 1px solid #dfe2e5;
+  }
+  table thead tr,
+  table tr:nth-child(even) {
+    background: #f8f8f8;
+  }
+  :not(pre) > :is(code, tt) {
+    border: 1px solid #e7eaed;
+    background: #f3f4f4;
+  }
+  pre {
+    border: 1px solid #e7eaed;
+    background: #f8f8f8;
+  }
+}
+
+@media print {
+  html[data-theme] .markdown-body {
+    font-size: 13px;
+  }
+  .markdown-body :is(table, pre) {
+    break-inside: avoid;
+  }
+}

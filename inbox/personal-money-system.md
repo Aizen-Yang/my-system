@@ -1,6 +1,7 @@
 ---
 title: 我的个人金钱管理系统
 author: Aizen Yang
+excerpt: 我希望规则足够简单、稳定，不必频繁记账，也不必每个月重新规划。
 category: money
 pubDatetime: 2026-10-10T00:00:00Z
 description: 固定收入的分配、日常预算，以及临时借调的规则。

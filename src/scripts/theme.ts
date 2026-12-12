@@ -2,8 +2,16 @@ const THEME_KEY = "theme";
 const LIGHT = "light";
 const DARK = "dark";
 
+function savedTheme() {
+  try {
+    return localStorage.getItem(THEME_KEY);
+  } catch {
+    return null;
+  }
+}
+
 function getPreferredTheme(): string {
-  const stored = localStorage.getItem(THEME_KEY);
+  const stored = savedTheme();
   if (stored) return stored;
   return window.matchMedia("(prefers-color-scheme: dark)").matches
     ? DARK
@@ -16,7 +24,11 @@ let themeValue: string =
   getPreferredTheme();
 
 function persist(): void {
-  localStorage.setItem(THEME_KEY, themeValue);
+  try {
+    localStorage.setItem(THEME_KEY, themeValue);
+  } catch {
+    /* In-memory theme only. */
+  }
   reflect();
 }
 
@@ -24,7 +36,12 @@ function reflect(): void {
   const root = document.firstElementChild;
   root?.setAttribute("data-theme", themeValue);
   root?.classList.toggle("dark", themeValue === DARK);
-  document.querySelector("#theme-btn")?.setAttribute("aria-label", themeValue);
+  document
+    .querySelector("#theme-btn")
+    ?.setAttribute(
+      "aria-label",
+      themeValue === LIGHT ? "切换至深色" : "切换至浅色"
+    );
 
   // Fill <meta name="theme-color"> with the computed background colour so
   // Android's browser chrome matches the page background.
@@ -60,10 +77,11 @@ document.addEventListener("astro:before-swap", event => {
   }
 });
 
-// Sync with OS-level dark/light preference changes.
+// Follow the system only until the reader explicitly chooses a theme.
 window
   .matchMedia("(prefers-color-scheme: dark)")
   .addEventListener("change", ({ matches }) => {
+    if (savedTheme()) return;
     themeValue = matches ? DARK : LIGHT;
-    persist();
+    reflect();
   });

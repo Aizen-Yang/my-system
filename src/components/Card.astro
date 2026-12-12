@@ -1,8 +1,46 @@
 ---
-import type {CollectionEntry} from 'astro:content';
-import {getPostUrl} from '@/utils/getPostPaths';
-type Props=CollectionEntry<'posts'> & {variant?:'h2'|'h3'};
-const {id,data,filePath}=Astro.props;
-const date=data.pubDatetime.toLocaleDateString('en-CA',{timeZone:'Asia/Shanghai'}).replaceAll('-','.');
+import { siteSettings } from "@/site-settings";
+import type { CollectionEntry } from "astro:content";
+import { getPostUrl } from "@/utils/getPostPaths";
+import { getAssetPath } from "@/utils/withBase";
+import { slugifyStr } from "@/utils/slugify";
+type Props = CollectionEntry<"posts">;
+const { id, data, filePath } = Astro.props;
+const date = data.pubDatetime.toLocaleDateString("zh-CN", {
+  timeZone: siteSettings.site.timezone,
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+const category = siteSettings.categories.find(
+  item => item.id === data.category
+);
+const tags = data.tags.filter(
+  tag => tag !== "others" && tag !== data.title && tag !== category?.title
+);
 ---
-<li class="custom-entry"><time datetime={data.pubDatetime.toISOString()}>{date}</time><div><a class="entry-title" href={getPostUrl(id,filePath,Astro.currentLocale)}>{data.title}<span aria-hidden="true">→</span></a><p>{data.description}</p></div></li>
+
+<li class="custom-entry">
+  <h2>
+    <a class="entry-title" href={getPostUrl(id, filePath, Astro.currentLocale)}
+      >{data.title}</a
+    >
+  </h2>
+  <div class="entry-meta">
+    <time datetime={data.pubDatetime.toISOString()}>{date}</time>
+    {
+      category && category.title !== data.title && (
+        <a href={getAssetPath("categories/" + category.id + "/")}>
+          #{category.title}
+        </a>
+      )
+    }
+    {
+      (!category || category.title === data.title) &&
+        tags.map(tag => (
+          <a href={getAssetPath("tags/" + slugifyStr(tag) + "/")}>#{tag}</a>
+        ))
+    }
+  </div>
+  <p>{data.excerpt ?? data.description}</p>
+</li>

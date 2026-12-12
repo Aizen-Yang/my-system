@@ -4,9 +4,32 @@
 @import "rehype-callouts/theme/obsidian";
 @import "github-markdown-css/github-markdown-light.css";
 @import "./github-markdown-dark.css";
+@import "./github-mac.css";
+@import "./erudite/shape.css";
+@import "./erudite/color.css";
+@import "./erudite/layout.css";
+@import "./erudite/typography.css";
+@import "./erudite/bar.css";
+@import "./erudite/icon-button.css";
 @import "./custom-ui.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+@font-face {
+  font-family: "Aizen Core";
+  src: url("/fonts/pingfang-regular-core.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Aizen Core";
+  src: url("/fonts/pingfang-bold-core.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 600 900;
+  font-display: swap;
+}
 
 @font-face {
   font-family: "Aizen PingFang";
@@ -38,7 +61,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-button, input, textarea, select {
+button,
+input,
+textarea,
+select {
   font-family: inherit;
 }
 
@@ -61,27 +87,19 @@ button, input, textarea, select {
   font-weight: 300;
 }
 
-.markdown-body,
-html[data-theme="dark"] .markdown-body {
-  font-family: "Aizen PingFang", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --fontStack-sansSerif: "Aizen PingFang", "PingFang SC", "Microsoft YaHei", sans-serif;
-  background-color: transparent;
+.markdown-body ul {
+  list-style-type: disc;
 }
-
-.markdown-body ul { list-style-type: disc; }
-.markdown-body ol { list-style-type: decimal; }
+.markdown-body ol {
+  list-style-type: decimal;
+}
 .markdown-body .astro-code {
   display: block;
-  border: 0;
 }
 .markdown-body .astro-code code {
   display: block;
   background: transparent;
   padding: 0;
-}
-.markdown-body .astro-code,
-html[data-theme="dark"] .markdown-body .astro-code {
-  background-color: var(--bgColor-muted);
 }
 
 @layer base {

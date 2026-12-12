@@ -47,7 +47,7 @@ categories:
     description: 相处中的记录与思考
 
   - id: reflections
-    title: 个人最近心得
+    title: 处事有感
     description: 近况、成长与生活思考
 
   - id: games
@@ -64,4 +64,4 @@ categoryPage:
 
 footer:
   copyrightStart: 2026
-  searchLabel: 搜索记录 →
+  searchLabel: 搜索记录

@@ -7,17 +7,16 @@ import { siteSettings } from "@/site-settings";
 
 <Layout title="发布记录 · Aizen Yang"
   ><Header /><main id="main-content" class="custom-main">
-    <header class="index-heading">
-      <span class="eyebrow">PUBLISH / 发布</span><h1>发布一篇记录</h1><p>
-        上传 Markdown，提交后自动更新网站。
-      </p>
+    <header class="custom-page-heading">
+      <h1>发布一篇记录</h1><p>上传 Markdown，提交后自动更新网站。</p>
     </header><div class="markdown-body">
       <p>
         <a
           class="publish-entry"
           href="https://github.com/Aizen-Yang/my-system/upload/master/inbox"
           target="_blank"
-          rel="noopener noreferrer">进入 Markdown 上传页 →</a>
+          rel="noopener noreferrer">进入 Markdown 上传页 →</a
+        >
       </p><ol>
         <li>登录有仓库写入权限的 GitHub 账号。</li><li>
           拖入一个或多个 .md 文件。
@@ -27,12 +26,15 @@ import { siteSettings } from "@/site-settings";
       </ol><p>
         文章标题默认取正文第一行的一级标题；摘要和日期会自动生成。同名文件再次上传会更新文章。
       </p><p>
-        如需指定分类、摘要或草稿状态，可以在 Markdown 开头加入元数据。分类可选
+        首页优先展示 excerpt
+        中的原文摘录，留空时使用文章摘要。如需指定分类、摘要或草稿状态，可以在
+        Markdown 开头加入元数据。分类可选
         {siteSettings.categories.map(category => category.id).join("、")}。
       </p><pre><code>---
 title: 我的新记录
 category: daily
 description: 这篇记录的摘要。
+excerpt: 想在首页展示的一句话。
 draft: false
 ---
 
@@ -47,7 +49,8 @@ draft: false
         > · <a
           href="https://github.com/Aizen-Yang/my-system/edit/master/site.yaml"
           target="_blank"
-          rel="noopener noreferrer">修改首页配置</a>
+          rel="noopener noreferrer">修改首页配置</a
+        >
       </p><p>
         提交到 master 的非草稿文章会发布到公开网站。上传页由 GitHub 验证身份。
       </p>
